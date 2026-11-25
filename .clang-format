@@ -1,11 +1,17 @@
-BasedOnstyle: LLVM
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++20
 IndentWidth: 4
 ColumnLimit: 100
-PointerAlignment: Left
-BreakBeforeBraces: Custum
+BreakBeforeBraces: Custom
 BraceWrapping:
-AfterFunction: true
-AfterClass: false
-AfterStruct: false
-AfterControlStatement: Never
-AllowShortFunctionsOnASingleLine: Inline
+  AfterFunction: true
+  AfterClass: false
+  AfterStruct: false
+  AfterEnum: false
+  AfterNamespace: false
+  AfterControlStatement: Never
+  BeforeElse: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
