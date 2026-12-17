@@ -9,8 +9,9 @@
 
 namespace uin {
 
-/// Ensemble des étudiants d'une promotion.
-/// Invariants : nom non vide ; matricules uniques.
+/// Ensemble des étudiants d'une promotion (ex. « B2 Informatique 2025-2026 »).
+/// Entité : aucune comparaison.
+/// Invariants : nom non vide ; matricules uniques ; effectif() <= effectifMax.
 class Promotion {
   public:
     static constexpr std::size_t effectifMax = 200;
@@ -37,14 +38,10 @@ class Promotion {
         return etudiants_;
     }
 
+    /// Inscrit un étudiant (paramètre puits : passer un temporaire ou utiliser std::move).
     /// @throws std::invalid_argument si le matricule est déjà inscrit
     /// @throws std::length_error si l'effectif maximal est atteint
     void inscrire(Etudiant etudiant);
-
-    /// Étudiants ayant des résultats, du meilleur au moins bon.
-    /// Deux moyennes égales au centième près donnent le même rang.
-    /// Les pointeurs sont invalidés par toute inscription ou tout retrait.
-    [[nodiscard]] std::vector<LigneClassement> classement() const;
 
     [[nodiscard]] bool estInscrit(std::string_view matricule) const;
 
@@ -55,6 +52,11 @@ class Promotion {
     /// Retire l'étudiant de la promotion et le renvoie.
     /// @throws std::out_of_range si le matricule est inconnu
     [[nodiscard]] Etudiant retirer(std::string_view matricule);
+
+    /// Étudiants ayant des résultats, du meilleur au moins bon.
+    /// Deux moyennes égales au centième près donnent le même rang.
+    /// Les pointeurs sont invalidés par toute inscription ou tout retrait.
+    [[nodiscard]] std::vector<LigneClassement> classement() const;
 
   private:
     std::string nom_;

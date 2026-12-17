@@ -35,10 +35,6 @@ class Etudiant {
     /// @throws std::invalid_argument si l'identité est invalide
     Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats);
 
-    [[nodiscard]] const std::string &matricule() const
-    {
-        return identite_.matricule.texte();
-    }
     [[nodiscard]] const std::string &nom() const
     {
         return identite_.nom;
@@ -64,6 +60,13 @@ class Etudiant {
     [[nodiscard]] double moyenne() const;
     [[nodiscard]] int creditsObtenus() const;
     [[nodiscard]] int creditsInscrits() const;
+    [[nodiscard]] const Matricule &matricule() const
+    {
+        return identite_.matricule;
+    }
+    /// Résultat dont la note est la plus haute (le premier en cas d'égalité).
+    /// @pre aDesResultats()
+    [[nodiscard]] const ResultatUE &meilleurResultat() const;
 
     /// @pre aDesResultats()
     [[nodiscard]] Mention mention() const;

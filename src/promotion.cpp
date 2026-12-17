@@ -1,5 +1,7 @@
 #include "uincampus/promotion.hpp"
+
 #include "uincampus/calculs.hpp" // arrondir
+
 #include <algorithm>
 #include <format>
 #include <stdexcept>
@@ -28,11 +30,38 @@ void Promotion::inscrire(Etudiant etudiant)
         throw std::length_error(
             std::format("{} : effectif maximal atteint ({} étudiants)", nom_, effectifMax));
     }
-    if (estInscrit(etudiant.matricule())) {
+    if (estInscrit(etudiant.matricule().texte())) {
         throw std::invalid_argument(
             std::format("Le matricule {} est déjà inscrit en {}", etudiant.matricule(), nom_));
     }
-    etudiants_.push_back(std::move(etudiant));
+    etudiants_.push_back(std::move(etudiant)); // transfert : aucune copie
+}
+
+bool Promotion::estInscrit(std::string_view matricule) const
+{
+    return chercher(matricule) != nullptr;
+}
+
+const Etudiant *Promotion::chercher(std::string_view matricule) const
+{
+    for (const Etudiant &e : etudiants_) {
+        if (e.matricule() == matricule) { // Matricule == string_view
+            return &e;
+        }
+    }
+    return nullptr;
+}
+
+Etudiant Promotion::retirer(std::string_view matricule)
+{
+    for (auto it = etudiants_.begin(); it != etudiants_.end(); ++it) {
+        if (it->matricule() == matricule) {
+            Etudiant retire = std::move(*it); // l'élément du vecteur devient « déplacé »
+            etudiants_.erase(it);             // puis il est supprimé
+            return retire;                    // NRVO ou déplacement implicite
+        }
+    }
+    throw std::out_of_range(std::format("Aucun étudiant de matricule {} en {}", matricule, nom_));
 }
 
 auto Promotion::classement() const -> std::vector<LigneClassement>
@@ -56,30 +85,6 @@ auto Promotion::classement() const -> std::vector<LigneClassement>
         lignes.push_back(LigneClassement{.rang = rang, .etudiant = tries[i]});
     }
     return lignes;
-}
-
-bool Promotion::estInscrit(std::string_view matricule) const
-{
-    return chercher(matricule) != nullptr;
-}
-
-const Etudiant *Promotion::chercher(std::string_view matricule) const
-{
-    const auto it = std::ranges::find_if(
-        etudiants_, [matricule](const Etudiant &e) { return e.matricule() == matricule; });
-    return it == etudiants_.end() ? nullptr : &*it;
-}
-
-Etudiant Promotion::retirer(std::string_view matricule)
-{
-    for (auto it = etudiants_.begin(); it != etudiants_.end(); ++it) {
-        if (it->matricule() == matricule) {
-            Etudiant retire = std::move(*it); // l'élément du vecteur devient « déplacé »
-            etudiants_.erase(it);             // puis il est supprimé
-            return retire;                    // NRVO ou déplacement implicite
-        }
-    }
-    throw std::out_of_range(std::format("Aucun étudiant de matricule {} en {}", matricule, nom_));
 }
 
 } // namespace uin
