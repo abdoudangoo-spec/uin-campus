@@ -1,18 +1,20 @@
 #pragma once
+
 #include "uincampus/matricule.hpp"
 #include "uincampus/note.hpp"
+#include "uincampus/personne.hpp"
 #include "uincampus/regles.hpp"
 #include "uincampus/ue.hpp"
+
 #include <initializer_list>
 #include <string>
 #include <vector>
 
 namespace uin {
 
-/// Identité civile d'un étudiant (agrégat : à initialiser avec des
-/// initialiseurs désignés).
+/// Identité civile d'un étudiant (agrégat : à initialiser avec des initialiseurs désignés).
 struct Identite {
-    Matricule matricule;
+    Matricule matricule; // type fort : un matricule est forcément bien formé
     std::string nom;
     std::string prenom;
 };
@@ -23,29 +25,26 @@ struct ResultatUE {
     Note note;
 };
 
-/// Étudiant inscrit à l'UIN.
-/// Invariants : matricule, nom et prénom non vides ; au plus un résultat par
-/// code d'UE.
-class Etudiant {
+/// Étudiant inscrit à l'UIN. Entité : aucune comparaison (on compare le matricule, la moyenne).
+/// Invariants : nom et prénom non vides ; au plus un résultat par code d'UE.
+class Etudiant : public Personne {
   public:
-    /// @throws std::invalid_argument si le matricule, le nom ou le prénom est vide
+    /// @throws std::invalid_argument si le nom ou le prénom est vide
     explicit Etudiant(Identite identite);
 
-    /// Étudiant et ses premiers résultats (un doublon remplace le précédent).
+    /// Étudiant et ses premiers résultats (un résultat en double remplace le précédent).
     /// @throws std::invalid_argument si l'identité est invalide
     Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats);
 
-    [[nodiscard]] const std::string &nom() const
+    [[nodiscard]] const Matricule &matricule() const
     {
-        return identite_.nom;
+        return matricule_;
     }
-    [[nodiscard]] const std::string &prenom() const
-    {
-        return identite_.prenom;
-    }
-    [[nodiscard]] std::string nomComplet() const;
+    // nom(), prenom(), nomComplet() : hérités de Personne
 
-    void enregistrerResultat(const UE &ue, Note note);
+    /// Enregistre la note obtenue dans une UE (remplace la note si l'UE est déjà présente).
+    /// L'UE est un paramètre puits : passer un temporaire ou utiliser std::move évite une copie.
+    void enregistrerResultat(UE ue, Note note);
 
     [[nodiscard]] const std::vector<ResultatUE> &resultats() const
     {
@@ -56,23 +55,25 @@ class Etudiant {
         return !resultats_.empty();
     }
 
+    /// Moyenne pondérée par les coefficients des UE.
     /// @pre aDesResultats()
     [[nodiscard]] double moyenne() const;
+
+    /// Somme des crédits des UE validées.
     [[nodiscard]] int creditsObtenus() const;
+
+    /// Somme des crédits de toutes les UE présentes dans les résultats.
     [[nodiscard]] int creditsInscrits() const;
-    [[nodiscard]] const Matricule &matricule() const
-    {
-        return identite_.matricule;
-    }
-    /// Résultat dont la note est la plus haute (le premier en cas d'égalité).
-    /// @pre aDesResultats()
-    [[nodiscard]] const ResultatUE &meilleurResultat() const;
 
     /// @pre aDesResultats()
     [[nodiscard]] Mention mention() const;
 
+    /// Résultat dont la note est la plus haute (le premier en cas d'égalité).
+    /// @pre aDesResultats()
+    [[nodiscard]] const ResultatUE &meilleurResultat() const;
+
   private:
-    Identite identite_;
+    Matricule matricule_;
     std::vector<ResultatUE> resultats_;
 };
 

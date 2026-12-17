@@ -2,20 +2,17 @@
 
 #include <algorithm>
 #include <cassert>
-#include <format>
-#include <initializer_list>
-#include <stdexcept>
 #include <utility>
 
 namespace uin {
 
-Etudiant::Etudiant(Identite identite) : identite_{std::move(identite)}
+Etudiant::Etudiant(Identite identite)
+    : Personne{EtatCivil{.nom = std::move(identite.nom), .prenom = std::move(identite.prenom)}},
+      matricule_{std::move(identite.matricule)}
 {
-    if (identite_.nom.empty() || identite_.prenom.empty()) {
-        throw std::invalid_argument(std::format(
-            "Étudiant {} : le nom et le prénom sont obligatoires", identite_.matricule.texte()));
-    }
+    // la validation du nom et du prénom est faite par Personne
 }
+
 Etudiant::Etudiant(Identite identite, std::initializer_list<ResultatUE> resultats)
     : Etudiant(std::move(identite)) // délégation : vérification de l'identité
 {
@@ -24,12 +21,7 @@ Etudiant::Etudiant(Identite identite, std::initializer_list<ResultatUE> resultat
     }
 }
 
-std::string Etudiant::nomComplet() const
-{
-    return std::format("{} {}", identite_.prenom, identite_.nom);
-}
-
-void Etudiant::enregistrerResultat(const UE &ue, Note note)
+void Etudiant::enregistrerResultat(UE ue, Note note)
 {
     for (ResultatUE &resultat : resultats_) {
         if (resultat.ue.code() == ue.code()) {
@@ -37,12 +29,13 @@ void Etudiant::enregistrerResultat(const UE &ue, Note note)
             return;
         }
     }
-    resultats_.push_back(ResultatUE{.ue = ue, .note = note});
+    resultats_.push_back(ResultatUE{.ue = std::move(ue), .note = note});
 }
 
 double Etudiant::moyenne() const
 {
     assert(aDesResultats() && "Etudiant::moyenne() : aucun résultat");
+
     double sommePonderee{0.0};
     double sommeCoefficients{0.0};
     for (const auto &[ue, note] : resultats_) {
@@ -76,6 +69,7 @@ Mention Etudiant::mention() const
 {
     return mentionPour(moyenne());
 }
+
 const ResultatUE &Etudiant::meilleurResultat() const
 {
     assert(aDesResultats() && "Etudiant::meilleurResultat() : aucun résultat");

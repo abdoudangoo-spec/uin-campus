@@ -10,14 +10,17 @@ add_library(uincampus_core
     calculs.cpp
     note.cpp
     ue.cpp
-    etudiant.cpp
-    promotion.cpp
     matricule.cpp
-    )
+    personne.cpp
+    enseignant.cpp
+    administratif.cpp
+    etudiant.cpp
+    promotion.cpp)
+
 add_library(uin::core ALIAS uincampus_core)
 
 target_include_directories(uincampus_core
-    PUBLIC  ${PROJECT_SOURCE_DIR}/include
+    PUBLIC ${PROJECT_SOURCE_DIR}/include
     PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/generated)
 
 target_compile_features(uincampus_core PUBLIC cxx_std_23)
